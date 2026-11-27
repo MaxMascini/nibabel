@@ -265,7 +265,9 @@ class SpatialHeader(FileBasedHeader, SpatialProtocol):
         ndim = len(shape)
         if len(zooms) != ndim:
             raise HeaderDataError(f'Expecting {ndim} zoom values for ndim {ndim}')
-        if any(z <= 0 for z in zooms[:3]) or any(z < 0 for z in zooms[3:]):
+        spatial_zooms = zooms[:3]
+        other_zooms = zooms[3:]
+        if any(z <= 0 for z in spatial_zooms) or any(z < 0 for z in other_zooms):
             raise HeaderDataError('zooms must be positive')
         self._zooms = zooms
 
