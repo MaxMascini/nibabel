@@ -58,6 +58,11 @@ def is_fancy(sliceobj):
     return False
 
 
+def _is_full_slice(slicer, dim_len):
+    """Return True if slice object `slicer` covers a whole axis of length `dim_len`"""
+    return slicer.stop == dim_len and slicer.start in (None, 0) and slicer.step in (None, 1)
+
+
 def canonical_slicers(sliceobj, shape, check_inds=True):
     """Return canonical version of `sliceobj` for array shape `shape`
 
@@ -115,10 +120,7 @@ def canonical_slicers(sliceobj, shape, check_inds=True):
         try:  # test for integer indexing
             slicer = int(slicer)
         except TypeError:  # should be slice object
-            if slicer != slice(None) and (
-                # Could this be full slice?
-                slicer.stop == dim_len and slicer.start in (None, 0) and slicer.step in (None, 1)
-            ):
+            if slicer != slice(None) and _is_full_slice(slicer, dim_len):
                 slicer = slice(None)
         else:
             if slicer < 0:
