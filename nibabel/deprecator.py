@@ -157,6 +157,27 @@ class Deprecator:
         """
         return self.version_comparator(version_str) == -1
 
+    def _build_message(
+        self,
+        message: str,
+        since: str,
+        until: str,
+        exception: type[Exception],
+    ) -> str:
+        """Return `message` extended with the `since` and `until` deprecation details"""
+        messages = [message]
+        if (since, until) != ('', ''):
+            messages.append('')
+        if since:
+            messages.append(f'* deprecated from version: {since}')
+        if until:
+            messages.append(
+                f'* {"Raises" if self.is_bad_version(until) else "Will raise"} '
+                f':class:`~{exception.__module__}.{exception.__qualname__}` '
+                f'as of version: {until}'
+            )
+        return '\n'.join(messages)
+
     def __call__(
         self,
         message: str,
@@ -191,18 +212,7 @@ class Deprecator:
         """
         exception = error_class if error_class is not None else self.error_class
         warning = warn_class if warn_class is not None else self.warn_class
-        messages = [message]
-        if (since, until) != ('', ''):
-            messages.append('')
-        if since:
-            messages.append(f'* deprecated from version: {since}')
-        if until:
-            messages.append(
-                f'* {"Raises" if self.is_bad_version(until) else "Will raise"} '
-                f':class:`~{exception.__module__}.{exception.__qualname__}` '
-                f'as of version: {until}'
-            )
-        message = '\n'.join(messages)
+        message = self._build_message(message, since, until, exception)
 
         def deprecator(func: ty.Callable[P, T]) -> ty.Callable[P, T]:
             @functools.wraps(func)
